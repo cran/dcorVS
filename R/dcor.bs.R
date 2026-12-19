@@ -1,33 +1,41 @@
-dcor.bs <- function(y, x, alpha = 0.05) {
-  
+dcor.bs <- function(y, x, alpha = 0.05, B = 299) {
+
   runtime <- proc.time()
   dm <- dim(x)
   n <- dm[1]  ;  p <- dm[2]
-  la <- log(alpha)  
-  poies <- 1:p  
-  pval <- rep(-Inf, p)
+  poies <- 1:p
+  pval <- stat <- rep(0, p)
 
   for ( vim in 1:p ) {
-    stat <- dcov::pdcor( y, x[, vim], x[, -vim], type = "U" )
-    pval[vim] <- pchisq(n * stat + 1, 1, lower.tail = FALSE, log.p = TRUE)
+    mod <- pdcor::cdcov.test( y, x[, vim], x[, -vim], R = B)
+    stat[vim] <- mod[1]
+    pval[vim] <- mod[2]
   }
+
   pvalue <- pval
 
-  sel <- which.max(pval)
-  ide <- pval[sel] > la
+  poia <- which( pval == max(pval) )
+  if ( length(poia) > 1 ) {
+    sel <- which.min(stat)
+  } else  sel <- which.max(pval)
+  ide <- pval[sel] > alpha
 
   if ( ide ) {
 
     sela <- sel
     pval <- rep(-Inf, p)
-  
+
     while ( ide  &  length( poies[-sela] ) > 1 ) {
       for ( vim in poies[-sela] ) {
-        stat <- dcov::pdcor( y, x[, vim], x[, -c(vim, sela)], type = "U" )
-        pval[vim] <- pchisq(n * stat + 1, 1, lower.tail = FALSE, log.p = TRUE)
+        mod <- pdcor::cdcov.test( y, x[, vim], x[, -c(vim, sela)], R = B )
+        stat[vim] <- mod[1]
+        pval[vim] <- mod[2]
       }
-      sel <- which.max(pval)
-      ide <- pval[sel] > la
+      poia <- which( pval == max(pval) )
+      if ( length(poia) > 1 ) {
+        sel <- which.min(stat)
+      } else  sel <- which.max(pval)
+      ide <- pval[sel] > alpha
       if (ide) {
         sela <- c(sela, sel)
         pval[sela] <-  -Inf
@@ -37,8 +45,8 @@ dcor.bs <- function(y, x, alpha = 0.05) {
     if ( ide  &  length( poies[-sela] ) == 1 ) {
       vim <- poies[-sela]
       stat <- dcov::dcor( y, x[, vim], type = "U" )
-      pval[vim] <- pchisq(n * stat + 1, 1, lower.tail = FALSE, log.p = TRUE)
-      ide <- pval[vim] > la
+      pval[vim] <- pchisq(n * stat + 1, 1, lower.tail = FALSE)
+      ide <- pval[vim] > alpha
       if (ide) {
         sela <- c(sela, vim)
         pval[vim] <-  -Inf
@@ -50,19 +58,19 @@ dcor.bs <- function(y, x, alpha = 0.05) {
   } ##  end  if ( ide ) {
 
   runtime <- proc.time() - runtime
-   
+
   len <- which( is.infinite(pvalue) )
   if ( length(len) > 0 )  pvalue[len] <- 0
   res <- cbind(1:p, pvalue)
-  colnames(res) <- c("Vars", "log p-value")
+  colnames(res) <- c("Vars", "p-value")
 
   list(runtime = runtime, res = res)
 }
 
-  
 
-   
-    
+
+
+
 
 
 

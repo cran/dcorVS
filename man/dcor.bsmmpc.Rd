@@ -10,8 +10,8 @@ Backward selection algorithms using the distance correlation.
 }
 
 \usage{
-dcor.bsmmpc(y, x, max_k = 3, alpha = 0.05, B = 999)
-dcor.bs(y, x, alpha = 0.05)
+dcor.bsmmpc(y, x, max_k = 3, alpha = 0.05, B = 299)
+dcor.bs(y, x, alpha = 0.05, B = 299)
 }
 
 \arguments{
@@ -92,7 +92,7 @@ R implementation and documentation: Michail Tsagris \email{mtsagris@uoc.gr}.
 
 \examples{
 y <- rnorm(100)
-x <- matrix( rnorm(100 * 10), ncol = 10 )
+x <- matrix( rnorm(100 * 5), ncol = 5 )
 a <- dcor.bs(y, x)
 }
 

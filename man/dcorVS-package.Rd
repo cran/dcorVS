@@ -2,7 +2,7 @@
 \alias{dcorVS-package}
 \docType{package}
 \title{
-Variable Selection Algorithms Using the Distance Correlation.
+Variable Selection Algorithms Using the Distance Correlation
 }
 \description{
 The 'FBED' and 'mmpc' variable selection algorithms have been implemented using the distance correlation.
@@ -11,8 +11,8 @@ The 'FBED' and 'mmpc' variable selection algorithms have been implemented using 
 \tabular{lll}{
 Package: \tab dcorVS\cr
 Type: \tab Package\cr
-Version: \tab 1.1\cr
-Date: \tab 2023-12-10\cr
+Version: \tab 1.2\cr
+Date: \tab 2026-12-19\cr
 License: \tab GPL-2\cr
 }
 }

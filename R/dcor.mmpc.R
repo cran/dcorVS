@@ -1,15 +1,11 @@
-dcor.mmpc <- function(y, x, max_k = 3, alpha = 0.05, B = 999, backward = TRUE) {
+dcor.mmpc <- function(y, x, max_k = 3, alpha = 0.05, B = 299, backward = TRUE) {
 
   runtime <- proc.time()
 
   p <- dim(x)[2]
-  ini.stat <- ini.pvalue <- numeric(p)
+  ini.pvalue <- numeric(p)
 
-  for ( vim in 1:p )  {
-    a <- dcov::dcor.test(y, x[, vim],R = B, type = "U")
-    ini.stat[vim] <- a$statistic
-    ini.pvalue[vim] <- a$p.values
-  }
+  for ( vim in 1:p )  ini.pvalue[vim] <- dcov::dcor.test(y, x[, vim], R = B)[2]
 
   pval <- ini.pvalue
   vars <- which(pval < alpha)
@@ -26,7 +22,7 @@ dcor.mmpc <- function(y, x, max_k = 3, alpha = 0.05, B = 999, backward = TRUE) {
       } else  cand <- Rfast::comb_n(sort(sela), i)
       j <- 1
       while ( length(vars) > 0  &  j <= dim(cand)[2] ) {
-        for (vim in vars)   pval2[vim] <- dcov::pdcor.test(y, x[, vim], x[, cand[, j]], R = B, type = "U" )$p.values
+        for ( vim in vars )   pval2[vim] <- pdcor::cdcov.test(y, x[, vim], x[, cand[, j]], R = B)[2]
         pval[vars] <- pmax(pval[vars], pval2[vars])
         ide <- which(pval[vars] < alpha)
         vars <- vars[ide]
@@ -47,15 +43,15 @@ dcor.mmpc <- function(y, x, max_k = 3, alpha = 0.05, B = 999, backward = TRUE) {
   if (len > 0) {
     res <- cbind(sela, pvalue[sela])
   } else  res <- matrix(c(0, 0), ncol = 2)
-  colnames(res) <- c("Vars", "p-value") 
-  
+  colnames(res) <- c("Vars", "p-value")
+
   if ( backward ) {
-    b <- dcor.bsmmpc(y, x[, sela])
+    b <- dcorVS::dcor.bsmmpc(y, x[, sela])
     res <- cbind(res, b$res[, 2])
     runtime <- runtime + b$runtime
     colnames(res)[3] <- "BS p-value"
   }
-  
+
   list(runtime = runtime, pvalue = pvalue, res = res)
 }
 

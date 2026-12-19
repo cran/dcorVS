@@ -10,8 +10,8 @@ MMPC and the FBED variable selection algorithms using the distance correlation.
 }
 
 \usage{
-dcor.mmpc(y, x, max_k = 3, alpha = 0.05, B = 999, backward = TRUE)
-dcor.fbed(y, x, alpha = 0.05, K = 0, backward = TRUE)
+dcor.mmpc(y, x, max_k = 3, alpha = 0.05, B = 299, backward = TRUE)
+dcor.fbed(y, x, alpha = 0.05, K = 0, B = 299, backward = TRUE)
 }
 
 \arguments{
